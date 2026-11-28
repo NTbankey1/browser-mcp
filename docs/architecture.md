@@ -3,6 +3,10 @@
 Browser MCP lets an AI app drive the user's own Chromium. Three processes are
 involved, and the extension is the only one that holds browser privileges.
 
+For the full design — the process model, every protocol boundary, the command
+engine, both engines and the tests — see [design.md](design.md). This page is
+the short version.
+
 ```
 AI app ──stdio MCP──▶ @browsermcp/mcp (thin server)
                           │  local loopback + pairing
@@ -23,7 +27,7 @@ AI app ──stdio MCP──▶ @browsermcp/mcp (thin server)
 | ---------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Protocol   | `@browsermcp/protocol`                                                | Frame types, ports, close codes, the pairing code, `PRODUCT_NAME`, user-facing messages shared by both sides |
 | Extension  | `apps/extension` (built on `@browsermcp/extension-core`)              | Pairs with a daemon, enforces the rules about tabs, relays CDP                                               |
-| MCP server | `@browsermcp/mcp`                                                     | The `browser` tool over stdio: parses the command script, calls the engine, prints one line per step         |
+| MCP server | `@browsermcp/mcp`                                                     | The `browser` tool over stdio: forwards the command script to the engine and prints its output               |
 | Engine     | `browsermcpd` (`go/`) or the Node daemon in `packages/mcp/src/daemon` | Owns the tab state, resolves targets, drives CDP, writes files                                               |
 
 The thin server never talks to Chromium. It sends one command script to the

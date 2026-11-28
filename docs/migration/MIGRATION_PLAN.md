@@ -64,7 +64,7 @@ Conformance is the end-to-end smoke test (20/20) plus the compatibility matrix.
 
 ## Phase 4 — Port browser commands
 
-**Status:** done; all 28 commands are implemented natively.
+**Status:** done; all 32 commands are implemented natively.
 
 The `browser` tool's schema, commands, quoting rules, status lines, response cap
 and error wording follow the TypeScript engine. The TypeScript implementation is

@@ -1,7 +1,8 @@
 # Architecture
 
 Browser MCP drives the user's own Chrome through an extension that relays
-`chrome.debugger`. This document describes the **native Go engine**: the daemon
+`chrome.debugger`. For the whole-system design, see
+[`../design.md`](../design.md). This document describes the **native Go engine**: the daemon
 and browser automation implemented in Go, with no Node.js or Playwright in the
 production path when it is enabled. The TypeScript daemon remains the default
 and the rollback path (see [`docs/migration/ROLLBACK.md`](../migration/ROLLBACK.md)).
