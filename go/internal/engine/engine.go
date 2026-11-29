@@ -75,6 +75,7 @@ type Session struct {
 	IO           SessionIO
 
 	current       int
+	autoBound     bool
 	pending       int
 	hasPending    bool
 	tabs          map[int]bool
@@ -570,6 +571,7 @@ func (e *Engine) currentTab(session *Session) int {
 				}
 				session.tabs[t.TabID] = true
 				session.current = t.TabID
+				session.autoBound = true
 				session.browser = t.Browser
 				return session.current
 			}
@@ -580,11 +582,20 @@ func (e *Engine) currentTab(session *Session) int {
 			}
 			session.tabs[tabs[0].TabID] = true
 			session.current = tabs[0].TabID
+			session.autoBound = true
 			session.browser = tabs[0].Browser
 			return session.current
 		}
 	}
 	return session.current
+}
+
+// autoBoundToUserTab reports whether the session's current tab was picked by
+// currentTab, because the session had none, rather than by the app.
+func (e *Engine) autoBoundToUserTab(session *Session) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return session.autoBound
 }
 
 func (e *Engine) takePending(session *Session) {
@@ -600,6 +611,7 @@ func (e *Engine) takePending(session *Session) {
 	}
 	session.tabs[tabID] = true
 	session.current = tabID
+	session.autoBound = false
 }
 
 func (e *Engine) adopt(session *Session, tabID int, opened bool) {
@@ -610,6 +622,7 @@ func (e *Engine) adopt(session *Session, tabID int, opened bool) {
 		session.opened[tabID] = true
 	}
 	session.current = tabID
+	session.autoBound = false
 	for _, tab := range e.browsers.Tabs() {
 		if tab.TabID == tabID {
 			session.browser = tab.Browser
@@ -623,6 +636,7 @@ func (e *Engine) forgetLocked(session *Session, tabID int) {
 	delete(session.opened, tabID)
 	if session.current == tabID {
 		session.current = 0
+		session.autoBound = false
 	}
 }
 
@@ -1338,10 +1352,11 @@ func (c *stepContext) target(index int) (Target, error) {
 	return ParseTarget(source)
 }
 
-// pageForGoto returns the current tab's session, opening a tab if there is
-// none.
+// pageForGoto returns the tab to navigate, opening the app's own tab when the
+// session has none. A tab currentTab bound on its own is the user's, so goto
+// opens a tab rather than navigate theirs.
 func (c *stepContext) pageForGoto(ctx context.Context) (*TabState, error) {
-	if c.engine.currentTab(c.session) == 0 {
+	if c.engine.currentTab(c.session) == 0 || c.engine.autoBoundToUserTab(c.session) {
 		tabID, err := c.engine.browsers.CreateTab(ctx, "", c.session.App, c.engine.tabBrowser(c.session))
 		if err != nil {
 			return nil, err
