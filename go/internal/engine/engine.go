@@ -559,6 +559,31 @@ func (e *Engine) currentTab(session *Session) int {
 	if session.current != 0 && e.browsers.TabClosed(session.current) {
 		e.forgetLocked(session, session.current)
 	}
+	if session.current == 0 && e.browsers != nil {
+		// Auto-bind to the active user tab or the only available tab
+		// so commands never fail with "There's no tab yet" when the user already has tabs open.
+		tabs := e.browsers.Tabs()
+		for _, t := range tabs {
+			if t.Active && !e.browsers.TabClosed(t.TabID) {
+				if session.tabs == nil {
+					session.tabs = map[int]bool{}
+				}
+				session.tabs[t.TabID] = true
+				session.current = t.TabID
+				session.browser = t.Browser
+				return session.current
+			}
+		}
+		if len(tabs) == 1 && !e.browsers.TabClosed(tabs[0].TabID) {
+			if session.tabs == nil {
+				session.tabs = map[int]bool{}
+			}
+			session.tabs[tabs[0].TabID] = true
+			session.current = tabs[0].TabID
+			session.browser = tabs[0].Browser
+			return session.current
+		}
+	}
 	return session.current
 }
 

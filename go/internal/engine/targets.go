@@ -604,9 +604,15 @@ const resolverScript = `(function(calls){
   const base = () => {
     if (els) return els;
     const out = [];
+    const collectDeep = root => {
+      if (!root || !root.querySelectorAll) return;
+      for (const el of root.querySelectorAll('*')) {
+        out.push(el);
+        if (el.shadowRoot) collectDeep(el.shadowRoot);
+      }
+    };
     for (const scope of scopes) {
-      if (!scope || !scope.querySelectorAll) continue;
-      for (const el of scope.querySelectorAll('*')) out.push(el);
+      collectDeep(scope);
     }
     return out;
   };
@@ -675,7 +681,20 @@ const resolverScript = `(function(calls){
         const out = [];
         for (const root of roots) {
           if (!root || !root.querySelectorAll) continue;
-          try { for (const el of root.querySelectorAll(selector)) out.push(el); }
+          try {
+            for (const el of root.querySelectorAll(selector)) out.push(el);
+            // Pierce shadow roots if none or few found
+            const pierce = node => {
+              if (!node || !node.querySelectorAll) return;
+              for (const child of node.querySelectorAll('*')) {
+                if (child.shadowRoot) {
+                  for (const m of child.shadowRoot.querySelectorAll(selector)) out.push(m);
+                  pierce(child.shadowRoot);
+                }
+              }
+            };
+            pierce(root);
+          }
           catch (error) { throw new Error('not a valid selector: ' + error.message); }
         }
         els = out;

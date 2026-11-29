@@ -267,7 +267,7 @@ Then set both variables in the AI app's MCP config (or the shell that starts it)
 
 The MCP server starts the Go daemon on first use. The extension connects exactly as before and stays paired: both engines use the same `~/.browsermcp/identity.json`. Remove `BROWSER_MCP_ENGINE` to return to the Node engine; see [ROLLBACK.md](docs/migration/ROLLBACK.md).
 
-The native engine covers the same commands, pairing, tab IDs, reconnects and multi-browser behaviour. Its internals are described in [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) and [PROTOCOL.md](docs/architecture/PROTOCOL.md).
+The native engine covers the same commands, pairing, tab IDs, reconnects and multi-browser behaviour. Its internals are described in [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) and [PROTOCOL.md](docs/architecture/PROTOCOL.md); the whole system's design is in [design.md](docs/design.md).
 
 ## Project structure
 
@@ -293,7 +293,7 @@ browser-mcp/
 │       ├── engine/            commands, snapshots, locators, actions, output
 │       ├── pairing/           ECDSA identity and the six-digit code
 │       └── daemon/            lifecycle, ports, daemon.json
-└── docs/                      architecture, protocol, migration, benchmarks
+└── docs/                      design, architecture, protocol, migration, benchmarks
 ```
 
 Each layer has one job:
