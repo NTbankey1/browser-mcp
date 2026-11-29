@@ -7,3 +7,6 @@ coverage
 test-results/
 playwright-report/
 packages/mcp/bin/
+
+# Local runtime state (daemon identity, tokens, logs)
+scratch/
