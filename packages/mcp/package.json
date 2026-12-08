@@ -33,6 +33,7 @@
     "inspector": "CLIENT_PORT=9001 SERVER_PORT=9002 pnpx @modelcontextprotocol/inspector node dist/index.js"
   },
   "dependencies": {
+    "@browsermcp/autonomous": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "commander": "^14.0.1",
     "playwright-core": "1.65.0",

@@ -3,6 +3,8 @@ import net from "node:net";
 import WebSocket from "ws";
 
 import { PRODUCT_NAME, RELAY_PORTS, RelayPaths } from "@browsermcp/protocol";
+import { autonomousTools } from "@/tools/autonomous";
+import { AutonomousRuntime } from "@/autonomous/runtime";
 
 import {
   CLIENT_PROTOCOL_VERSION,
@@ -205,13 +207,28 @@ export async function startDaemon(options: DaemonOptions): Promise<Daemon> {
       const peer = new RpcPeer<DaemonToClientMethods, ClientToDaemonMethods>(
         ws,
         {
-          "tools/list": async () => ({ tools: engine.tools(sessionId) }),
-          "tools/call": async ({ name, arguments: args }) =>
-            await withTimeout(
+          "tools/list": async () => ({
+            tools: [...engine.tools(sessionId), ...autonomousTools()],
+          }),
+          "tools/call": async ({ name, arguments: args }) => {
+            const autonomous = new AutonomousRuntime(options.home);
+            if (name === "autonomous_run") {
+              return await autonomous.handleRun(args, (commands) =>
+                engine.callTool(sessionId, "browser", { commands }),
+              );
+            }
+            if (name === "autonomous_status") {
+              return autonomous.handleStatus(args);
+            }
+            if (name === "autonomous_cancel") {
+              return autonomous.handleCancel(args);
+            }
+            return await withTimeout(
               engine.callTool(sessionId, name, args),
               options.toolCallTimeoutMs ?? TOOL_CALL_TIMEOUT_MS,
               `The call didn't finish within ${seconds(options.toolCallTimeoutMs ?? TOOL_CALL_TIMEOUT_MS)}. The page or the browser may be stuck: try again with fewer steps, or ask the user to check the browser`,
-            ),
+            );
+          },
         },
       );
       const app = appFromClient(hello.client);

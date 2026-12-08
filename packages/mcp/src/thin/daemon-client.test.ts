@@ -117,7 +117,12 @@ describe("DaemonClient", () => {
     expect(readDaemonInfo(daemonInfoPath(home, port))).toBeNull();
     const thin = client();
     const { tools } = await thin.call("tools/list", {});
-    expect(tools.map((tool) => tool.name)).toEqual(["browser"]);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "browser",
+      "autonomous_run",
+      "autonomous_status",
+      "autonomous_cancel",
+    ]);
     expect(await run(thin, "echo hello")).toBe("hello");
     expect(await run(thin, "app")).toBe("claude-code Claude Code");
     expect(await run(thin, "caps")).toBe("cdp");
