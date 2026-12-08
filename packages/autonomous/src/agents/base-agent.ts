@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import type { BrowserSnapshot, BrowserTransport } from "./browser-transport.js";
 import { BrowserSessionManager } from "./session-manager.js";
 
@@ -9,7 +10,12 @@ export interface AgentPromptResult {
 
 export interface AgentPromptBlocked {
   ok: false;
-  reason: "LOGIN_REQUIRED" | "CAPTCHA_REQUIRED" | "DISCONNECTED" | "TIMEOUT" | "SUBMISSION_FAILED";
+  reason:
+    | "LOGIN_REQUIRED"
+    | "CAPTCHA_REQUIRED"
+    | "DISCONNECTED"
+    | "TIMEOUT"
+    | "SUBMISSION_FAILED";
   message: string;
 }
 
@@ -33,9 +39,7 @@ export abstract class BaseBrowserAgent {
 
   protected findInputRef(snapshot: BrowserSnapshot): string | null {
     const el = snapshot.elements.find(
-      (e) =>
-        (e.role === "textbox" || e.role === "textarea") &&
-        !e.disabled,
+      (e) => (e.role === "textbox" || e.role === "textarea") && !e.disabled,
     );
     return el?.ref ?? null;
   }
@@ -56,10 +60,18 @@ export abstract class BaseBrowserAgent {
     );
   }
 
-  protected abstract extractLatestResponse(snapshot: BrowserSnapshot, prompt: string): string;
+  protected abstract extractLatestResponse(
+    snapshot: BrowserSnapshot,
+    prompt: string,
+  ): string;
 
-  async sendPrompt(prompt: string, correlationId: string): Promise<AgentSendResult> {
-    const dedupKey = createHash("sha256").update(`${this.name}:${correlationId}:${prompt}`).digest("hex");
+  async sendPrompt(
+    prompt: string,
+    correlationId: string,
+  ): Promise<AgentSendResult> {
+    const dedupKey = createHash("sha256")
+      .update(`${this.name}:${correlationId}:${prompt}`)
+      .digest("hex");
     if (this.sentHashes.has(dedupKey)) {
       return {
         ok: false,

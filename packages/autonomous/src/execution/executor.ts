@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { PlannedStep } from "./planner.js";
 import type { ToolResult } from "./tools.js";
 
@@ -38,7 +39,9 @@ export class Executor {
 
       const startedAt = Date.now();
       this.db
-        .prepare(`UPDATE execution_steps SET status = 'RUNNING', started_at = ?, attempts = attempts + 1 WHERE step_id = ?`)
+        .prepare(
+          `UPDATE execution_steps SET status = 'RUNNING', started_at = ?, attempts = attempts + 1 WHERE step_id = ?`,
+        )
         .run(startedAt, step.stepId);
 
       const res = await runner(step);
@@ -63,17 +66,27 @@ export class Executor {
 
       if (!res.ok) {
         this.db
-          .prepare(`UPDATE execution_steps SET status = 'FAILED', ended_at = ?, error = ? WHERE step_id = ?`)
+          .prepare(
+            `UPDATE execution_steps SET status = 'FAILED', ended_at = ?, error = ? WHERE step_id = ?`,
+          )
           .run(endedAt, res.error ?? "Step failed", step.stepId);
-        return { ok: false, failedStep: step, error: res.error ?? "Step failed" };
+        return {
+          ok: false,
+          failedStep: step,
+          error: res.error ?? "Step failed",
+        };
       }
 
       this.db
-        .prepare(`UPDATE execution_steps SET status = 'COMPLETED', ended_at = ?, output = ? WHERE step_id = ?`)
+        .prepare(
+          `UPDATE execution_steps SET status = 'COMPLETED', ended_at = ?, output = ? WHERE step_id = ?`,
+        )
         .run(endedAt, res.output, step.stepId);
     }
 
-    this.db.prepare(`UPDATE execution_plans SET status = 'COMPLETED' WHERE id = ?`).run(planId);
+    this.db
+      .prepare(`UPDATE execution_plans SET status = 'COMPLETED' WHERE id = ?`)
+      .run(planId);
     return { ok: true };
   }
 }

@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { openDatabase } from "../db/schema.js";
+
+import type {
+  BaseBrowserAgent,
+  AgentSendResult,
+} from "../agents/base-agent.js";
 import { AuditLogger } from "../core/audit-logger.js";
 import { TaskManager } from "../core/task-manager.js";
-import { DebateEngine } from "./debate-engine.js";
+import { openDatabase } from "../db/schema.js";
 import { ConsensusEngine } from "./consensus-engine.js";
-import type { BaseBrowserAgent, AgentSendResult } from "../agents/base-agent.js";
+import { DebateEngine } from "./debate-engine.js";
 
 class FakeAgent {
   constructor(
@@ -13,7 +17,8 @@ class FakeAgent {
   ) {}
   private idx = 0;
   async sendPrompt(): Promise<AgentSendResult> {
-    const resp = this.responses[Math.min(this.idx++, this.responses.length - 1)];
+    const resp =
+      this.responses[Math.min(this.idx++, this.responses.length - 1)];
     return { ok: true, response: resp };
   }
 }
@@ -23,7 +28,11 @@ describe("Phase 3: Protocol, Debate & Consensus", () => {
     const db = openDatabase(":memory:");
     const audit = new AuditLogger(db);
     const tm = new TaskManager(db, audit);
-    const task = tm.createTask("Build feature", "Implement X safely", "/tmp/ws");
+    const task = tm.createTask(
+      "Build feature",
+      "Implement X safely",
+      "/tmp/ws",
+    );
 
     const claude = new FakeAgent("claude", [
       JSON.stringify({

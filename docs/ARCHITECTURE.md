@@ -1,9 +1,11 @@
 # Autonomous Multi-Agent Browser MCP Architecture
 
 ## Overview
+
 We extend the existing Browser MCP monorepo with a modular monolith package `packages/autonomous` (`@browsermcp/autonomous`) and a lightweight React/Tailwind dashboard `apps/dashboard`. All existing packages (`@browsermcp/protocol`, `@browsermcp/mcp`, `@browsermcp/extension-core`, `@browsermcp/extension`) remain intact.
 
 ## Logical Components (`packages/autonomous`)
+
 1. **Persistence (`src/db/`)**:
    - SQLite (`node:sqlite` `DatabaseSync` with WAL mode, foreign keys, and migrations).
    - Tables: `tasks`, `agent_messages`, `debate_rounds`, `proposals`, `consensus_decisions`, `execution_plans`, `execution_steps`, `tool_calls`, `checkpoints`, `verification_results`, `audit_logs`, `memories`.

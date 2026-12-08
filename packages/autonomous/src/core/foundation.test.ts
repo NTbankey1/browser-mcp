@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
+
+import { loadConfig } from "../config.js";
 import { openDatabase } from "../db/schema.js";
 import { AuditLogger, redactSecrets } from "./audit-logger.js";
-import { TaskManager } from "./task-manager.js";
 import { isValidTransition } from "./state-machine.js";
-import { loadConfig } from "../config.js";
+import { TaskManager } from "./task-manager.js";
 
 describe("Phase 1: Autonomous Foundation", () => {
   it("validates config with defaults", () => {
@@ -21,7 +22,9 @@ describe("Phase 1: Autonomous Foundation", () => {
   });
 
   it("redacts secrets in audit logs", () => {
-    const redacted = redactSecrets("token=secret123456 sk-abcdefghijklmnopqrstuvwx");
+    const redacted = redactSecrets(
+      "token=secret123456 sk-abcdefghijklmnopqrstuvwx",
+    );
     expect(redacted).not.toContain("secret123456");
     expect(redacted).not.toContain("sk-abcdefghijklmnopqrstuvwx");
   });
@@ -31,14 +34,20 @@ describe("Phase 1: Autonomous Foundation", () => {
     const audit = new AuditLogger(db);
     const tm = new TaskManager(db, audit);
 
-    const task = tm.createTask("Test task", "Verify SQLite persistence", "/tmp/ws");
+    const task = tm.createTask(
+      "Test task",
+      "Verify SQLite persistence",
+      "/tmp/ws",
+    );
     expect(task.state).toBe("CREATED");
 
     const updated = tm.transition(task.id, "ANALYZING");
     expect(updated.state).toBe("ANALYZING");
     expect(tm.listResumableTasks().length).toBe(1);
 
-    expect(() => tm.transition(task.id, "COMPLETED")).toThrow(/Invalid task state transition/);
+    expect(() => tm.transition(task.id, "COMPLETED")).toThrow(
+      /Invalid task state transition/,
+    );
 
     const logs = audit.listForTask(task.id);
     expect(logs.length).toBe(2);

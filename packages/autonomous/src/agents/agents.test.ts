@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
-import type { BrowserSnapshot, BrowserTab, BrowserTransport } from "./browser-transport.js";
-import { ClaudeBrowserAgent } from "./claude-agent.js";
+
+import type {
+  BrowserSnapshot,
+  BrowserTab,
+  BrowserTransport,
+} from "./browser-transport.js";
 import { ChatGPTBrowserAgent } from "./chatgpt-agent.js";
+import { ClaudeBrowserAgent } from "./claude-agent.js";
 
 class MockBrowserTransport implements BrowserTransport {
   tabs: BrowserTab[] = [];

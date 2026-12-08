@@ -3,9 +3,8 @@ import net from "node:net";
 import WebSocket from "ws";
 
 import { PRODUCT_NAME, RELAY_PORTS, RelayPaths } from "@browsermcp/protocol";
-import { autonomousTools } from "@/tools/autonomous";
-import { AutonomousRuntime } from "@/autonomous/runtime";
 
+import { AutonomousRuntime } from "@/autonomous/runtime";
 import {
   CLIENT_PROTOCOL_VERSION,
   type ClientHello,
@@ -36,6 +35,7 @@ import {
   readDevExtensionIds,
 } from "@/relay/extension-ids";
 import { RelayServer } from "@/relay/server";
+import { autonomousTools } from "@/tools/autonomous";
 import type { Logger } from "@/utils/log";
 import {
   RpcPeer,

@@ -1,6 +1,7 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { execFileSync } from "node:child_process";
+
 import type { PermissionEngine } from "../security/permission-engine.js";
 
 export interface ToolResult {
@@ -44,7 +45,12 @@ export class ToolRegistry {
       });
       return { ok: true, output: out, exitCode: 0 };
     } catch (err: unknown) {
-      const e = err as { status?: number; stdout?: string; stderr?: string; message?: string };
+      const e = err as {
+        status?: number;
+        stdout?: string;
+        stderr?: string;
+        message?: string;
+      };
       return {
         ok: false,
         output: `${e.stdout ?? ""}\n${e.stderr ?? ""}`.trim(),

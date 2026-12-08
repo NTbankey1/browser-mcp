@@ -29,7 +29,11 @@ export class PermissionEngine {
   validateCommand(command: string): PermissionDecision {
     const trimmed = command.trim();
     if (!trimmed) {
-      return { allowed: false, requiresApproval: false, reason: "Empty command" };
+      return {
+        allowed: false,
+        requiresApproval: false,
+        reason: "Empty command",
+      };
     }
     if (/[;&|`$()]/.test(trimmed)) {
       return {
@@ -46,7 +50,10 @@ export class PermissionEngine {
         reason: `Command "${bin}" is not in the allowlist`,
       };
     }
-    if (bin === "git" && /\b(push|reset\s+--hard|clean\s+-fd)\b/.test(trimmed)) {
+    if (
+      bin === "git" &&
+      /\b(push|reset\s+--hard|clean\s+-fd)\b/.test(trimmed)
+    ) {
       return {
         allowed: false,
         requiresApproval: true,

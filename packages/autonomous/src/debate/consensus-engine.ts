@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { DebateResult } from "./debate-engine.js";
 import type { AgentProposalPayload } from "./protocol.js";
 
@@ -30,8 +31,12 @@ export class ConsensusEngine {
   scoreProposal(p: AgentProposalPayload): ProposalScore {
     const correctness = p.steps.length > 0 ? 0.85 : 0.5;
     const evidence = Math.min(1, 0.3 + p.evidence.length * 0.2);
-    const feasibility = p.steps.length > 0 && p.steps.length <= 10 ? 0.85 : 0.65;
-    const security = p.securityConcerns.length === 0 ? 0.9 : Math.max(0.2, 0.8 - p.securityConcerns.length * 0.2);
+    const feasibility =
+      p.steps.length > 0 && p.steps.length <= 10 ? 0.85 : 0.65;
+    const security =
+      p.securityConcerns.length === 0
+        ? 0.9
+        : Math.max(0.2, 0.8 - p.securityConcerns.length * 0.2);
     const maintainability = 0.8;
     const performance = 0.8;
 
@@ -61,8 +66,11 @@ export class ConsensusEngine {
     const selectedAgent: "claude" | "chatgpt" =
       claudeScore.total >= chatgptScore.total ? "claude" : "chatgpt";
     const selectedProposal =
-      selectedAgent === "claude" ? debate.claudeProposal : debate.chatgptProposal;
-    const selectedScore = selectedAgent === "claude" ? claudeScore : chatgptScore;
+      selectedAgent === "claude"
+        ? debate.claudeProposal
+        : debate.chatgptProposal;
+    const selectedScore =
+      selectedAgent === "claude" ? claudeScore : chatgptScore;
 
     // Security gate cannot be overridden by high score
     const securityBlocked = selectedScore.security < 0.5;
@@ -74,8 +82,12 @@ export class ConsensusEngine {
       debate.genuineAgreement
         ? "Both agents reached genuine agreement."
         : `Unresolved disagreements: ${debate.unresolvedDisagreements.length}.`,
-      securityBlocked ? "Escalated to user: security score below threshold." : "",
-      insufficientEvidence ? "Escalated to user: insufficient supporting evidence." : "",
+      securityBlocked
+        ? "Escalated to user: security score below threshold."
+        : "",
+      insufficientEvidence
+        ? "Escalated to user: insufficient supporting evidence."
+        : "",
     ]
       .filter(Boolean)
       .join(" ");

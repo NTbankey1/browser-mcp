@@ -44,9 +44,9 @@ export const AgentMessageSchema = z.object({
 
 export type AgentMessage = z.infer<typeof AgentMessageSchema>;
 
-export function extractStructuredPayload(raw: string):
-  | { ok: true; data: AgentProposalPayload }
-  | { ok: false; error: string } {
+export function extractStructuredPayload(
+  raw: string,
+): { ok: true; data: AgentProposalPayload } | { ok: false; error: string } {
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
     return { ok: false, error: "No JSON object found in agent response" };
@@ -59,6 +59,9 @@ export function extractStructuredPayload(raw: string):
     }
     return { ok: true, data: validated.data };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Invalid JSON" };
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Invalid JSON",
+    };
   }
 }

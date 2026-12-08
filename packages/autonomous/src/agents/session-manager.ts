@@ -1,8 +1,16 @@
-import type { BrowserSnapshot, BrowserTab, BrowserTransport } from "./browser-transport.js";
+import type {
+  BrowserSnapshot,
+  BrowserTab,
+  BrowserTransport,
+} from "./browser-transport.js";
 
 export type SessionCheckResult =
   | { ok: true; tab: BrowserTab; snapshot: BrowserSnapshot }
-  | { ok: false; reason: "LOGIN_REQUIRED" | "CAPTCHA_REQUIRED" | "DISCONNECTED"; message: string };
+  | {
+      ok: false;
+      reason: "LOGIN_REQUIRED" | "CAPTCHA_REQUIRED" | "DISCONNECTED";
+      message: string;
+    };
 
 const CAPTCHA_PATTERNS = [
   /verify you are human/i,
@@ -22,7 +30,10 @@ const LOGIN_PATTERNS = [
 export class BrowserSessionManager {
   constructor(private readonly transport: BrowserTransport) {}
 
-  async ensureSession(targetUrl: string, urlMatchPrefix: string): Promise<SessionCheckResult> {
+  async ensureSession(
+    targetUrl: string,
+    urlMatchPrefix: string,
+  ): Promise<SessionCheckResult> {
     try {
       const tabs = await this.transport.listTabs();
       let tab = tabs.find((t) => t.url.startsWith(urlMatchPrefix));

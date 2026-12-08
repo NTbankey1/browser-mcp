@@ -26,8 +26,14 @@ export function autonomousTools(): Tool[] {
       inputSchema: {
         type: "object",
         properties: {
-          task: { type: "string", description: "Required user task description" },
-          workspace: { type: "string", description: "Optional permitted workspace root path" },
+          task: {
+            type: "string",
+            description: "Required user task description",
+          },
+          workspace: {
+            type: "string",
+            description: "Optional permitted workspace root path",
+          },
           autonomy_level: {
             type: "string",
             enum: ["supervised", "autonomous"],
@@ -39,7 +45,8 @@ export function autonomousTools(): Tool[] {
           },
           require_verification: {
             type: "boolean",
-            description: "Whether to require verification checks (default: true)",
+            description:
+              "Whether to require verification checks (default: true)",
           },
         },
         required: ["task"],
@@ -53,11 +60,15 @@ export function autonomousTools(): Tool[] {
     },
     {
       name: "autonomous_status",
-      description: "Query the status of autonomous tasks or a specific task_id.",
+      description:
+        "Query the status of autonomous tasks or a specific task_id.",
       inputSchema: {
         type: "object",
         properties: {
-          task_id: { type: "string", description: "Optional task ID to inspect" },
+          task_id: {
+            type: "string",
+            description: "Optional task ID to inspect",
+          },
         },
       },
       annotations: {

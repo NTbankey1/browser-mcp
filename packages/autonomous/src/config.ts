@@ -12,11 +12,24 @@ export const AutonomousConfigSchema = z.object({
   dashboardPort: z.number().int().min(1024).max(65535).default(3456),
   allowedCommands: z
     .array(z.string())
-    .default(["pnpm", "npm", "node", "git", "vitest", "tsc", "oxlint", "oxfmt", "ls", "cat"]),
+    .default([
+      "pnpm",
+      "npm",
+      "node",
+      "git",
+      "vitest",
+      "tsc",
+      "oxlint",
+      "oxfmt",
+      "ls",
+      "cat",
+    ]),
 });
 
 export type AutonomousConfig = z.infer<typeof AutonomousConfigSchema>;
 
-export function loadConfig(input: Partial<AutonomousConfig> & { workspaceRoot: string }): AutonomousConfig {
+export function loadConfig(
+  input: Partial<AutonomousConfig> & { workspaceRoot: string },
+): AutonomousConfig {
   return AutonomousConfigSchema.parse(input);
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { BaseBrowserAgent } from "../agents/base-agent.js";
 import {
   AgentMessageSchema,
@@ -79,7 +80,9 @@ export class DebateEngine {
     const correlationId = `${taskId}-r${round}-${agent.name}-${randomUUID().slice(0, 8)}`;
     const result = await agent.sendPrompt(prompt, correlationId);
     if (!result.ok) {
-      throw new Error(`${agent.name} blocked (${result.reason}): ${result.message}`);
+      throw new Error(
+        `${agent.name} blocked (${result.reason}): ${result.message}`,
+      );
     }
 
     let parsed = extractStructuredPayload(result.response);
@@ -94,7 +97,9 @@ export class DebateEngine {
       }
       parsed = extractStructuredPayload(retry.response);
       if (!parsed.ok) {
-        throw new Error(`${agent.name} returned malformed structured output: ${parsed.error}`);
+        throw new Error(
+          `${agent.name} returned malformed structured output: ${parsed.error}`,
+        );
       }
     }
 
@@ -116,12 +121,21 @@ export class DebateEngine {
     return parsed.data;
   }
 
-  async runDebate(taskId: string, taskDescription: string): Promise<DebateResult> {
+  async runDebate(
+    taskId: string,
+    taskDescription: string,
+  ): Promise<DebateResult> {
     // Round 0: Independent Analysis
     const basePrompt = `Analyze this task independently and respond in JSON {summary, approach, steps, evidence, risks, critiques, agreesWithOther, securityConcerns}:\n${taskDescription}`;
     let [claudeProp, chatgptProp] = await Promise.all([
       this.askAgent(this.claude, taskId, 0, "independent_analysis", basePrompt),
-      this.askAgent(this.chatgpt, taskId, 0, "independent_analysis", basePrompt),
+      this.askAgent(
+        this.chatgpt,
+        taskId,
+        0,
+        "independent_analysis",
+        basePrompt,
+      ),
     ]);
 
     this.db

@@ -18,7 +18,12 @@ export function redactSecrets(input: string): string {
 export class AuditLogger {
   constructor(private readonly db: DatabaseSync) {}
 
-  log(actor: string, action: string, details: Record<string, unknown>, taskId?: string): void {
+  log(
+    actor: string,
+    action: string,
+    details: Record<string, unknown>,
+    taskId?: string,
+  ): void {
     const safeJson = redactSecrets(JSON.stringify(details));
     this.db
       .prepare(

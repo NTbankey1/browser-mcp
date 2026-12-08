@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { assertValidTransition, type TaskState } from "./state-machine.js";
+
 import type { AuditLogger } from "./audit-logger.js";
+import { assertValidTransition, type TaskState } from "./state-machine.js";
 
 export interface TaskRecord {
   id: string;
@@ -21,7 +22,11 @@ export class TaskManager {
     private readonly audit: AuditLogger,
   ) {}
 
-  createTask(title: string, description: string, workspaceRoot: string): TaskRecord {
+  createTask(
+    title: string,
+    description: string,
+    workspaceRoot: string,
+  ): TaskRecord {
     const id = randomUUID();
     const now = Date.now();
     this.db
@@ -30,7 +35,12 @@ export class TaskManager {
          VALUES (?, ?, ?, 'CREATED', ?, ?, ?)`,
       )
       .run(id, title, description, workspaceRoot, now, now);
-    this.audit.log("task-manager", "task.created", { title, workspaceRoot }, id);
+    this.audit.log(
+      "task-manager",
+      "task.created",
+      { title, workspaceRoot },
+      id,
+    );
     return this.getTask(id)!;
   }
 
@@ -103,7 +113,10 @@ export class TaskManager {
     assertValidTransition(current.state, to);
     const now = Date.now();
     const completedAt =
-      to === "COMPLETED" || to === "FAILED" || to === "CANCELLED" || to === "ROLLED_BACK"
+      to === "COMPLETED" ||
+      to === "FAILED" ||
+      to === "CANCELLED" ||
+      to === "ROLLED_BACK"
         ? now
         : null;
     this.db
@@ -112,7 +125,12 @@ export class TaskManager {
          WHERE id = ?`,
       )
       .run(to, now, completedAt, error ?? null, id);
-    this.audit.log("state-machine", "task.transition", { from: current.state, to, error }, id);
+    this.audit.log(
+      "state-machine",
+      "task.transition",
+      { from: current.state, to, error },
+      id,
+    );
     return this.getTask(id)!;
   }
 

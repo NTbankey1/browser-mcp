@@ -13,9 +13,17 @@ export class RecoveryManager {
     private readonly maxRounds = 3,
   ) {}
 
-  async analyzeFailure(taskId: string, error: string, round = 1): Promise<RecoveryPlan> {
+  async analyzeFailure(
+    taskId: string,
+    error: string,
+    round = 1,
+  ): Promise<RecoveryPlan> {
     if (round > this.maxRounds) {
-      return { recovered: false, analysis: "Max recovery rounds exceeded", review: "" };
+      return {
+        recovered: false,
+        analysis: "Max recovery rounds exceeded",
+        review: "",
+      };
     }
 
     const claudeRes = await this.claude.sendPrompt(
@@ -31,7 +39,11 @@ export class RecoveryManager {
       `${taskId}-rec-chatgpt-${round}`,
     );
     if (!chatgptRes.ok) {
-      return { recovered: false, analysis: claudeRes.response, review: chatgptRes.message };
+      return {
+        recovered: false,
+        analysis: claudeRes.response,
+        review: chatgptRes.message,
+      };
     }
 
     return {

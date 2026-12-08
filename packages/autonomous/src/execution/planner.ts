@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { ConsensusDecision } from "../debate/consensus-engine.js";
 
 export interface PlannedStep {
@@ -18,7 +19,10 @@ export interface PlannedStep {
 export class Planner {
   constructor(private readonly db: DatabaseSync) {}
 
-  createPlan(decision: ConsensusDecision): { planId: string; steps: PlannedStep[] } {
+  createPlan(decision: ConsensusDecision): {
+    planId: string;
+    steps: PlannedStep[];
+  } {
     const planId = randomUUID();
     this.db
       .prepare(

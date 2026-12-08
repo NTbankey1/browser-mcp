@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { ToolRegistry } from "./tools.js";
 
 export interface VerificationCheck {
@@ -9,7 +10,12 @@ export interface VerificationCheck {
 
 export interface VerificationSummary {
   passed: boolean;
-  results: Array<{ checkType: string; passed: boolean; exitCode: number; output: string }>;
+  results: Array<{
+    checkType: string;
+    passed: boolean;
+    exitCode: number;
+    output: string;
+  }>;
 }
 
 export class VerificationEngine {
@@ -18,8 +24,17 @@ export class VerificationEngine {
     private readonly tools: ToolRegistry,
   ) {}
 
-  verify(taskId: string, checks: VerificationCheck[], stepId?: string): VerificationSummary {
-    const results: Array<{ checkType: string; passed: boolean; exitCode: number; output: string }> = [];
+  verify(
+    taskId: string,
+    checks: VerificationCheck[],
+    stepId?: string,
+  ): VerificationSummary {
+    const results: Array<{
+      checkType: string;
+      passed: boolean;
+      exitCode: number;
+      output: string;
+    }> = [];
     let allPassed = true;
 
     for (const check of checks) {

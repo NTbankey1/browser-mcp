@@ -1,5 +1,6 @@
-import { join } from "node:path";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { join } from "node:path";
+
 import {
   AutonomousOrchestrator,
   ChatGPTBrowserAgent,
@@ -10,6 +11,7 @@ import {
   type BrowserTab,
   type BrowserTransport,
 } from "@browsermcp/autonomous";
+
 import {
   AutonomousCancelInputSchema,
   AutonomousRunInputSchema,
@@ -35,7 +37,12 @@ export class DaemonBrowserTransport implements BrowserTransport {
     for (const line of text.split("\n")) {
       const m = line.match(/^\*?\s*(\S+)\s+"([^"]*)"\s+—\s+(\S+)/);
       if (m) {
-        tabs.push({ id: m[1], title: m[2], url: m[3], active: line.trimStart().startsWith("*") });
+        tabs.push({
+          id: m[1],
+          title: m[2],
+          url: m[3],
+          active: line.trimStart().startsWith("*"),
+        });
       }
     }
     return tabs;
@@ -44,7 +51,10 @@ export class DaemonBrowserTransport implements BrowserTransport {
   async newTab(url: string): Promise<BrowserTab> {
     await this.callBrowser(`tab new ${url}`);
     const tabs = await this.listTabs();
-    return tabs.find((t) => t.url.startsWith(url)) ?? tabs[tabs.length - 1] ?? { id: "active", url, title: url };
+    return (
+      tabs.find((t) => t.url.startsWith(url)) ??
+      tabs[tabs.length - 1] ?? { id: "active", url, title: url }
+    );
   }
 
   async selectTab(tabId: string): Promise<void> {
@@ -100,16 +110,30 @@ export class AutonomousRuntime {
     this.dbPath = join(homeDir, "autonomous.db");
   }
 
-  async handleRun(args: unknown, callBrowser: BrowserCaller): Promise<CallToolResult> {
+  async handleRun(
+    args: unknown,
+    callBrowser: BrowserCaller,
+  ): Promise<CallToolResult> {
     const parsed = AutonomousRunInputSchema.safeParse(args);
     if (!parsed.success) {
       return {
-        content: [{ type: "text", text: `Invalid autonomous_run input: ${parsed.error.message}` }],
+        content: [
+          {
+            type: "text",
+            text: `Invalid autonomous_run input: ${parsed.error.message}`,
+          },
+        ],
         isError: true,
       };
     }
 
-    const { task, workspace, autonomy_level, max_debate_rounds, require_verification } = parsed.data;
+    const {
+      task,
+      workspace,
+      autonomy_level,
+      max_debate_rounds,
+      require_verification,
+    } = parsed.data;
     const workspaceRoot = workspace ?? process.cwd();
     const db = openDatabase(this.dbPath);
 
@@ -122,7 +146,12 @@ export class AutonomousRuntime {
       const transport = new DaemonBrowserTransport(callBrowser);
       const claude = new ClaudeBrowserAgent(transport, config.agentTimeoutMs);
       const chatgpt = new ChatGPTBrowserAgent(transport, config.agentTimeoutMs);
-      const orchestrator = new AutonomousOrchestrator(db, config, claude, chatgpt);
+      const orchestrator = new AutonomousOrchestrator(
+        db,
+        config,
+        claude,
+        chatgpt,
+      );
 
       const controller = new AbortController();
       const report = await orchestrator.runTask(
@@ -133,11 +162,16 @@ export class AutonomousRuntime {
             return { ok: false, output: "", error: "Task cancelled by user" };
           }
           if (autonomy_level === "supervised") {
-            return { ok: true, output: `Supervised plan step recorded: ${step.description}` };
+            return {
+              ok: true,
+              output: `Supervised plan step recorded: ${step.description}`,
+            };
           }
           return { ok: true, output: `Executed step: ${step.description}` };
         },
-        require_verification ? [{ checkType: "node-version", command: "node --version" }] : [],
+        require_verification
+          ? [{ checkType: "node-version", command: "node --version" }]
+          : [],
       );
 
       this.activeTasks.delete(report.task.id);
@@ -154,7 +188,12 @@ export class AutonomousRuntime {
     const parsed = AutonomousStatusInputSchema.safeParse(args ?? {});
     if (!parsed.success) {
       return {
-        content: [{ type: "text", text: `Invalid autonomous_status input: ${parsed.error.message}` }],
+        content: [
+          {
+            type: "text",
+            text: `Invalid autonomous_status input: ${parsed.error.message}`,
+          },
+        ],
         isError: true,
       };
     }
@@ -162,12 +201,23 @@ export class AutonomousRuntime {
     const db = openDatabase(this.dbPath);
     try {
       if (parsed.data.task_id) {
-        const row = db.prepare(`SELECT * FROM tasks WHERE id = ?`).get(parsed.data.task_id);
+        const row = db
+          .prepare(`SELECT * FROM tasks WHERE id = ?`)
+          .get(parsed.data.task_id);
         return {
-          content: [{ type: "text", text: JSON.stringify(row ?? { error: "Task not found" }, null, 2) }],
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(row ?? { error: "Task not found" }, null, 2),
+            },
+          ],
         };
       }
-      const rows = db.prepare(`SELECT id, title, state, created_at, updated_at FROM tasks ORDER BY created_at DESC LIMIT 20`).all();
+      const rows = db
+        .prepare(
+          `SELECT id, title, state, created_at, updated_at FROM tasks ORDER BY created_at DESC LIMIT 20`,
+        )
+        .all();
       return {
         content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
       };
@@ -180,7 +230,12 @@ export class AutonomousRuntime {
     const parsed = AutonomousCancelInputSchema.safeParse(args);
     if (!parsed.success) {
       return {
-        content: [{ type: "text", text: `Invalid autonomous_cancel input: ${parsed.error.message}` }],
+        content: [
+          {
+            type: "text",
+            text: `Invalid autonomous_cancel input: ${parsed.error.message}`,
+          },
+        ],
         isError: true,
       };
     }
@@ -194,13 +249,18 @@ export class AutonomousRuntime {
     const db = openDatabase(this.dbPath);
     try {
       const res = db
-        .prepare(`UPDATE tasks SET state = 'CANCELLED', updated_at = ? WHERE id = ? AND state NOT IN ('COMPLETED', 'FAILED', 'CANCELLED')`)
+        .prepare(
+          `UPDATE tasks SET state = 'CANCELLED', updated_at = ? WHERE id = ? AND state NOT IN ('COMPLETED', 'FAILED', 'CANCELLED')`,
+        )
         .run(Date.now(), parsed.data.task_id);
       return {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ task_id: parsed.data.task_id, cancelled: res.changes > 0 }),
+            text: JSON.stringify({
+              task_id: parsed.data.task_id,
+              cancelled: res.changes > 0,
+            }),
           },
         ],
       };

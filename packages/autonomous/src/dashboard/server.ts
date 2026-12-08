@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
+
 import type { AutonomousConfig } from "../config.js";
 
 const DASHBOARD_HTML = `<!DOCTYPE html>
@@ -64,23 +65,33 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-export function startDashboardServer(db: DatabaseSync, config: AutonomousConfig, port = config.dashboardPort): Server {
+export function startDashboardServer(
+  db: DatabaseSync,
+  config: AutonomousConfig,
+  port = config.dashboardPort,
+): Server {
   const server = createServer((req, res) => {
     const url = req.url ?? "/";
     if (url === "/api/tasks") {
-      const rows = db.prepare(`SELECT id, title, description, state, created_at, updated_at, error FROM tasks ORDER BY created_at DESC`).all();
+      const rows = db
+        .prepare(
+          `SELECT id, title, description, state, created_at, updated_at, error FROM tasks ORDER BY created_at DESC`,
+        )
+        .all();
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify(rows));
       return;
     }
     if (url === "/api/config") {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({
-        workspaceRoot: config.workspaceRoot,
-        claudeUrl: config.claudeUrl,
-        chatgptUrl: config.chatgptUrl,
-        maxDebateRounds: config.maxDebateRounds,
-      }));
+      res.end(
+        JSON.stringify({
+          workspaceRoot: config.workspaceRoot,
+          claudeUrl: config.claudeUrl,
+          chatgptUrl: config.chatgptUrl,
+          maxDebateRounds: config.maxDebateRounds,
+        }),
+      );
       return;
     }
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });

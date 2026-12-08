@@ -1,7 +1,8 @@
-import { describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { describe, it, expect } from "vitest";
+
 import {
   openDatabase,
   loadConfig,
@@ -41,9 +42,17 @@ describe("Phase 7: End-to-End Acceptance Workflow", () => {
     const config = loadConfig({ workspaceRoot: ws, allowedCommands: ["node"] });
 
     const claude = new SimAgent("claude", true) as unknown as BaseBrowserAgent;
-    const chatgpt = new SimAgent("chatgpt", true) as unknown as BaseBrowserAgent;
+    const chatgpt = new SimAgent(
+      "chatgpt",
+      true,
+    ) as unknown as BaseBrowserAgent;
 
-    const orchestrator = new AutonomousOrchestrator(db, config, claude, chatgpt);
+    const orchestrator = new AutonomousOrchestrator(
+      db,
+      config,
+      claude,
+      chatgpt,
+    );
     const report = await orchestrator.runTask(
       "Create output artifact",
       "Write output.txt and verify it",

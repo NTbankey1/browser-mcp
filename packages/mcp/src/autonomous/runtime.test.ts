@@ -1,7 +1,8 @@
-import { describe, it, expect } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { describe, it, expect } from "vitest";
+
 import { AutonomousRuntime } from "./runtime.js";
 
 describe("AutonomousRuntime MCP integration", () => {
@@ -17,6 +18,8 @@ describe("AutonomousRuntime MCP integration", () => {
 
     const cancel = runtime.handleCancel({ task_id: "non-existent" });
     expect(cancel.isError).toBeUndefined();
-    expect(JSON.parse((cancel.content[0] as { text: string }).text).cancelled).toBe(false);
+    expect(
+      JSON.parse((cancel.content[0] as { text: string }).text).cancelled,
+    ).toBe(false);
   });
 });
