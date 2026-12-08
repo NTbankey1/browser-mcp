@@ -107,7 +107,12 @@ describe("the thin process's MCP server", () => {
     const { client, run } = await connect();
     expect(client.getInstructions()).toBe(INSTRUCTIONS);
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(["browser"]);
+    expect(tools.map((tool) => tool.name)).toEqual([
+      "browser",
+      "autonomous_run",
+      "autonomous_status",
+      "autonomous_cancel",
+    ]);
     expect(await run("app")).toEqual({
       text: "claude-code Claude Code",
       isError: false,
