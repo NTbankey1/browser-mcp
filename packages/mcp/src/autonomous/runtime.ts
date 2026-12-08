@@ -60,7 +60,7 @@ export class DaemonBrowserTransport implements BrowserTransport {
     const text = extractText(res);
     const elements: BrowserSnapshot["elements"] = [];
     for (const line of text.split("\n")) {
-      const m = line.match(/-\s+(\w+)\s+"([^"]*)"[^\[]*\[ref=([^\]]+)\]/);
+      const m = line.match(/-\s+(\w+)\s+"([^"]*)"[^[]*\[ref=([^\]]+)\]/);
       if (m) {
         elements.push({ ref: m[3], role: m[1], name: m[2] });
       }
