@@ -8,9 +8,9 @@
 
 ## Demo
 
-[![Browser MCP explained in one minute](docs/demo-thumbnail.jpg)](https://github.com/NTbankey1/browser-mcp/releases/download/demo-2026-12-14/browsermcp-demo.mp4)
+[![Browser MCP explained in two minutes](docs/demo-thumbnail.jpg)](https://github.com/NTbankey1/browser-mcp/releases/download/demo-2026-12-14/browsermcp-demo.mp4)
 
-▶ **[Watch the 1-minute explainer](https://github.com/NTbankey1/browser-mcp/releases/download/demo-2026-12-14/browsermcp-demo.mp4)** (MP4, 1.9 MB)
+▶ **[Watch the 2-minute explainer](https://github.com/NTbankey1/browser-mcp/releases/download/demo-2026-12-14/browsermcp-demo.mp4)** (MP4, 5.6 MB)
 
 Seven short chapters — the problem it solves, the six local layers, how one command travels from an AI app to a real tab, what the agent can do once it is there, and the security model that keeps everything on your machine.
 
